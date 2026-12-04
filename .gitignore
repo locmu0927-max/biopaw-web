@@ -1,0 +1,37 @@
+# ============================================================
+# 白名单模式：默认忽略一切，只放行「官网部署必需」文件。
+# 目的：软件源码（app_main.py / core / ui / server / BIOPAW.spec 等）
+#       永远不会被 git 跟踪，绝无可能推到 GitHub。
+# ============================================================
+*
+
+# 允许遍历目录（文件仍被 * 忽略）
+!*/
+
+# 只放行官网静态站、账号 API、以及部署配置
+!web/
+!web/**
+!functions/
+!functions/**
+!lib/
+!lib/**
+!schema.sql
+!wrangler.toml.example
+!.gitignore
+
+# 即便位于放行目录内，以下类型也一律不上传（后写规则优先）
+*.py
+*.pyc
+*.pyo
+__pycache__/
+*.db
+*.db-journal
+*.pt
+*.pth
+*.spec
+*.txt
+.DS_Store
+Thumbs.db
+.wrangler/
+node_modules/
+wrangler.toml

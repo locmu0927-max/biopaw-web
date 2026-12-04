@@ -1,0 +1,31 @@
+# Cloudflare Pages + D1 配置模板
+# 用 Git 集成部署时也可以完全不用本文件，改在 Dashboard 里配置（更省事）：
+#   Root directory: (留空)   Build command: (留空)   Build output directory: web
+#   Settings > Functions > D1 database bindings: 变量名 DB -> biopaw-auth
+#
+# 目录结构（functions/ 必须在仓库根，不能放在 web/ 里，否则 Pages CI 找不到）：
+#   functions/api/*.js   账号 API 路由（/api/register|login|me|consume）
+#   lib/auth.js          公共库（_routes.json 限制只有 /api/* 走 Functions）
+#   web/                 静态站点（Build output directory）
+#   web/_routes.json     静态资源不消耗 Functions 免费额度
+#   schema.sql           D1 建表语句
+#
+# 部署顺序：
+#   1) GitHub 新建仓库并推送本仓库全部内容
+#   2) Cloudflare Pages 关联该仓库；Root directory 留空、Build command 留空、
+#      Build output directory 填 web
+#   3) npx wrangler d1 create biopaw-auth  -> 得到 database_id
+#   4) npx wrangler d1 execute biopaw-auth --remote --file=./schema.sql
+#   5) Pages 项目绑定 D1：变量名 DB -> biopaw-auth（或把 id 填到下面并复制为 wrangler.toml）
+#   6) 重新部署，访问 /api/me 返回 401 即表示 API 就绪
+#   7) python set_domain.py https://xxx.pages.dev <Releases直链>
+#   8) python build_exe.py 重新打包；exe 上传 GitHub Releases
+
+name = "biopaw-web"
+pages_build_output_dir = "web"
+compatibility_date = "2026-12-04"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "biopaw-auth"
+database_id = "填写 Cloudflare 后台生成的 database_id"
