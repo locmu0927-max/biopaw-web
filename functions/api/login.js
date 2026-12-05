@@ -1,4 +1,4 @@
-import { json, err, preflight, verifyPassword, newToken, nowIso, buildUserStatus } from "../../lib/auth.js";
+import { json, err, preflight, verifyPassword, newToken, nowIso, buildUserStatus, ensureSchema, dbError } from "../../lib/auth.js";
 
 // POST /api/login —— 网页与桌面客户端共用
 export async function onRequest({ request, env }) {
@@ -11,6 +11,9 @@ export async function onRequest({ request, env }) {
   const email = String(body.email || "").trim().toLowerCase();
   const password = String(body.password || "");
   const deviceId = String(body.device_id || "desktop-default");
+
+  const schema = await ensureSchema(env);
+  if (schema) return dbError(schema);
 
   const user = await env.DB.prepare("SELECT * FROM users WHERE email = ?").bind(email).first();
   if (!user || !(await verifyPassword(password, user.password_hash))) {

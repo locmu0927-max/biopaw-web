@@ -1,4 +1,4 @@
-import { json, err, preflight, getSessionUser, buildUserStatus } from "../../lib/auth.js";
+import { json, err, preflight, getSessionUser, buildUserStatus, ensureSchema, dbError } from "../../lib/auth.js";
 
 // POST /api/consume —— 分析前的服务端权益校验（未开通会员一律拒绝，无本地绕过）
 export async function onRequest({ request, env }) {
@@ -8,6 +8,9 @@ export async function onRequest({ request, env }) {
   let body;
   try { body = await request.json(); } catch (_) { body = {}; }
   const count = Math.max(1, Number(body.count || 1));
+
+  const schema = await ensureSchema(env);
+  if (schema) return dbError(schema);
 
   const user = await getSessionUser(env, request);
   if (!user) return err("未登录或登录已失效", 401);
