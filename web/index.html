@@ -1592,7 +1592,7 @@
           <input type="text" id="mEmail" placeholder="name@lab.edu.cn 或手机号" data-i18n-placeholder="m_email_ph" />
         </div>
         <div class="form-field">
-          <label data-i18n="m_pw_lbl">密码（至少 6 位）</label>
+          <label data-i18n="m_pw_lbl">密码（至少 8 位）</label>
           <input type="password" id="mPassword" placeholder="请输入密码" data-i18n-placeholder="m_pw_ph" />
         </div>
         <button class="btn btn-primary" style="width:100%;" id="mSubmitBtn" onclick="submitModalAuth()">立即登录</button>
@@ -1709,7 +1709,27 @@
       const email = document.getElementById("mEmail").value.trim();
       const password = document.getElementById("mPassword").value;
       const msgEl = document.getElementById("mMsg");
-      msgEl.textContent = "处理中...";
+      const isEn = currentLang === "en";
+      if (!email || password.length < 8) {
+        msgEl.textContent = isEn
+          ? "Please enter your account and a password of at least 8 characters."
+          : "请输入账号，且密码至少 8 位。";
+        return;
+      }
+      msgEl.textContent = isEn ? "Processing..." : "处理中...";
+
+      const doLogin = async () => {
+        const res = await fetch(`${API_BASE}/api/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password, device_id: "web-portal" })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || (isEn ? "Sign in failed" : "登录失败"));
+        localStorage.setItem("biopaw_token", data.token);
+        msgEl.textContent = "";
+        showUserInModal(data.user);
+      };
 
       try {
         if (modalMode === "register") {
@@ -1719,21 +1739,11 @@
             body: JSON.stringify({ email, password })
           });
           const data = await res.json();
-          if (!res.ok) throw new Error(data.detail || "注册失败");
-          msgEl.textContent = "账号创建成功！请登录后查看会员状态。";
-          setModalMode("login");
-          document.getElementById("mEmail").value = email;
+          if (!res.ok) throw new Error(data.detail || (isEn ? "Registration failed" : "注册失败"));
+          // 注册成功后直接登录，避免用户停在"请登录"这一步
+          await doLogin();
         } else {
-          const res = await fetch(`${API_BASE}/api/login`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, password, device_id: "web-portal" })
-          });
-          const data = await res.json();
-          if (!res.ok) throw new Error(data.detail || "登录失败");
-          localStorage.setItem("biopaw_token", data.token);
-          msgEl.textContent = "";
-          showUserInModal(data.user);
+          await doLogin();
         }
       } catch (err) {
         msgEl.textContent = err.message;
@@ -2037,7 +2047,7 @@
         m_tab_reg: "注册账号",
         m_email_lbl: "邮箱 / 账号",
         m_email_ph: "name@lab.edu.cn 或手机号",
-        m_pw_lbl: "密码（至少 6 位）",
+        m_pw_lbl: "密码（至少 8 位）",
         m_pw_ph: "请输入密码",
         m_submit_login: "立即登录",
         m_submit_reg: "创建账号",
@@ -2145,7 +2155,7 @@
         m_tab_reg: "Create Account",
         m_email_lbl: "Email / Account",
         m_email_ph: "name@lab.edu.cn or phone",
-        m_pw_lbl: "Password (min. 6 chars)",
+        m_pw_lbl: "Password (min. 8 chars)",
         m_pw_ph: "Enter password",
         m_submit_login: "Sign In Now",
         m_submit_reg: "Create Account",
@@ -2183,6 +2193,14 @@
       setModalMode(modalMode);
       renderResultParadigm();
     }
+
+    // 回车即可提交，避免用户找不到按钮
+    ["mEmail", "mPassword"].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") { e.preventDefault(); submitModalAuth(); }
+      });
+    });
 
     setLanguage(currentLang);
     initScrollReveal();

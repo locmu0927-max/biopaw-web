@@ -7,7 +7,8 @@ export async function onRequest({ request, env }) {
 
   let body;
   try { body = await request.json(); } catch (_) { body = {}; }
-  const count = Math.max(1, Number(body.count || 1));
+  const rawCount = Number(body.count ?? 1);
+  const count = Number.isFinite(rawCount) ? Math.max(1, Math.floor(rawCount)) : 1;
 
   const schema = await ensureSchema(env);
   if (schema) return dbError(schema);

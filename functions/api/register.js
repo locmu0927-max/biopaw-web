@@ -10,8 +10,8 @@ export async function onRequest({ request, env }) {
 
   const email = String(body.email || "").trim().toLowerCase();
   const password = String(body.password || "");
-  if (email.length < 3 || password.length < 8) {
-    return err("请输入有效账号且密码至少 8 位");
+  if (email.length < 5 || /\s/.test(email) || password.length < 8) {
+    return err("请输入有效账号（至少 5 位、不含空格）且密码至少 8 位");
   }
 
   const schema = await ensureSchema(env);
