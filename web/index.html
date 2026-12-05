@@ -990,6 +990,8 @@
     }
 
     .modal-backdrop.open { display: flex; }
+    /* 修复：下方 body > :not(...) 规则特异性更高，会覆盖 fixed/z-index 导致弹窗不可见 */
+    #authModal.modal-backdrop { position: fixed; z-index: 100; }
 
     .modal-card {
       width: 100%;
@@ -1154,7 +1156,7 @@
       animation: softFloatIn 0.62s cubic-bezier(0.16, 1, 0.3, 1) both;
     }
 
-    body > :not(.cloud-ambient-layer) {
+    body > :not(.cloud-ambient-layer):not(.modal-backdrop) {
       position: relative;
       z-index: 1;
     }
