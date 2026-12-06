@@ -17,17 +17,20 @@ export async function onRequest({ request, env }) {
   if (schema) return dbError(schema);
 
   const ip = clientIp(request);
-  const actor = "login:" + ip + ":" + email;
+  const actorAcct = "login:acct:" + email;
+  const actorIp = "login:ip:" + ip;
   const user = await env.DB.prepare("SELECT * FROM users WHERE email = ?").bind(email).first();
   if (!user || !(await verifyPassword(password, user.password_hash))) {
-    // 只统计失败尝试：10 分钟内同一「来源 IP + 账号」最多 5 次密码错误。
-    // 正常用户不受影响；撞库/爆破被挡在门外。限流表异常时同样拒绝。
-    if (!(await rateLimit(env, actor, 5, 600000))) {
-      return err("尝试过于频繁，请 10 分钟后再试", 429);
-    }
+    // 只统计失败尝试，双维度：同一账号 10 分钟最多 5 次；同一来源 IP
+    // 最多 20 次。账号维度不依赖访客 IP（代理/出口 IP 可能变化），
+    // 保证针对单个账号的爆破一定会被挡住。限流异常时同样拒绝。
+    const okAcct = await rateLimit(env, actorAcct, 5, 600000);
+    const okIp = await rateLimit(env, actorIp, 20, 600000);
+    if (!okAcct || !okIp) return err("尝试过于频繁，请 10 分钟后再试", 429);
     return err("账号或密码错误", 401);
   }
-  await clearRateLimit(env, actor);
+  await clearRateLimit(env, actorAcct);
+  await clearRateLimit(env, actorIp);
 
   const token = newToken();
   await env.DB.prepare(
