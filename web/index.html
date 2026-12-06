@@ -1529,8 +1529,16 @@
 
       <div class="sec-center" style="margin-top:26px;">
         <p class="sec-sub" data-i18n="redeem_hint" style="margin-bottom:12px;">已购买会员？用收到的兑换码在此开通，开通后立即生效。</p>
-        <button class="btn btn-outline" onclick="redeemCodePrompt()" data-i18n="btn_redeem">输入兑换码</button>
-        <div id="redeemMsg" style="margin-top:12px; font-size:13px; color:#0f766e; min-height:18px;"></div>
+        <button class="btn btn-outline" id="redeemToggleBtn" onclick="toggleRedeemBox()" data-i18n="btn_redeem">输入兑换码</button>
+        <div id="redeemBox" style="display:none; margin-top:14px;">
+          <input id="redeemInput" type="text" maxlength="40" autocomplete="off" spellcheck="false"
+                 data-i18n-placeholder="redeem_ph"
+                 placeholder="请输入兑换码，例如 BP7K-9M2X-4QT8-RL3N"
+                 onkeydown="if(event.key==='Enter')submitRedeemCode()"
+                 style="width:min(320px,88%); padding:10px 14px; border:1px solid #cbd5e1; border-radius:10px; font-size:14px; outline:none;" />
+          <button class="btn btn-primary" style="margin-left:8px;" onclick="submitRedeemCode()" data-i18n="btn_redeem_submit">确认兑换</button>
+          <div id="redeemMsg" style="margin-top:12px; font-size:13px; color:#0f766e; min-height:18px;"></div>
+        </div>
       </div>
     </div>
   </section>
@@ -1768,6 +1776,10 @@
         if (res.ok) {
           const data = await res.json();
           showUserInModal(data.user);
+        } else if (res.status === 401) {
+          // D1 里账号/会话已失效时，清掉本地残留 token，避免界面显示未登录、
+          // 逻辑却仍以为已登录（曾导致兑换按钮点了像没反应）。
+          localStorage.removeItem("biopaw_token");
         }
       } catch (_) {}
     }
@@ -1782,24 +1794,46 @@
         if (res.ok) {
           const data = await res.json();
           showUserInModal(data.user);
+        } else if (res.status === 401) {
+          // D1 里账号/会话已失效时，清掉本地残留 token，避免界面显示未登录、
+          // 逻辑却仍以为已登录（曾导致兑换按钮点了像没反应）。
+          localStorage.removeItem("biopaw_token");
         }
       } catch (_) {}
     }
 
-    async function redeemCodePrompt() {
+    function toggleRedeemBox() {
       const isEn = currentLang === "en";
+      const box = document.getElementById("redeemBox");
       const msgEl = document.getElementById("redeemMsg");
-      if (!msgEl) return;
       const token = localStorage.getItem("biopaw_token");
       if (!token) {
+        box.style.display = "block";
         msgEl.textContent = isEn
-          ? "Please sign in first, then redeem your code."
+          ? "Please sign in first, then enter your redeem code."
           : "请先登录要开通的账号，再输入兑换码。";
         openAuthModal("login");
         return;
       }
-      const code = window.prompt(isEn ? "Enter your redeem code:" : "请输入兑换码：");
-      if (!code || !code.trim()) return;
+      const opening = box.style.display === "none";
+      box.style.display = opening ? "block" : "none";
+      if (opening) document.getElementById("redeemInput").focus();
+    }
+
+    async function submitRedeemCode() {
+      const isEn = currentLang === "en";
+      const msgEl = document.getElementById("redeemMsg");
+      const token = localStorage.getItem("biopaw_token");
+      const code = (document.getElementById("redeemInput").value || "").trim();
+      if (!token) {
+        msgEl.textContent = isEn ? "Please sign in first." : "请先登录要开通的账号。";
+        openAuthModal("login");
+        return;
+      }
+      if (!code) {
+        msgEl.textContent = isEn ? "Please enter a redeem code." : "请输入兑换码。";
+        return;
+      }
       msgEl.textContent = isEn ? "Redeeming..." : "兑换中...";
       try {
         const res = await fetch(`${API_BASE}/api/redeem`, {
@@ -1808,13 +1842,14 @@
             "Content-Type": "application/json",
             "Authorization": `Bearer ${token}`
           },
-          body: JSON.stringify({ code: code.trim() })
+          body: JSON.stringify({ code })
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.detail || (isEn ? "Redeem failed" : "兑换失败"));
         msgEl.textContent = isEn
           ? "Membership activated. You can analyze your own videos now."
           : "会员已开通，现在即可在客户端分析自有视频。";
+        document.getElementById("redeemInput").value = "";
         await syncHeaderWithToken();
       } catch (e) {
         msgEl.textContent = e.message;
@@ -2007,6 +2042,8 @@
         btn_download: "下载客户端",
         btn_redeem: "输入兑换码",
         redeem_hint: "已购买会员？用收到的兑换码在此开通，开通后立即生效。",
+        btn_redeem_submit: "确认兑换",
+        redeem_ph: "请输入兑换码，例如 BP7K-9M2X-4QT8-RL3N",
         btn_try_demo: "观看操作演示",
         hero_note: "支持 Windows 10/11 · 7 大行为学范式 · 会员期内无限次分析自有视频",
         f1_t: "多种实验范式",
@@ -2117,6 +2154,8 @@
         btn_download: "Download Windows App",
         btn_redeem: "Redeem Code",
         redeem_hint: "Already purchased? Enter your redeem code here to activate instantly.",
+        btn_redeem_submit: "Activate",
+        redeem_ph: "Enter your redeem code, e.g. BP7K-9M2X-4QT8-RL3N",
         btn_try_demo: "Watch Demo",
         hero_note: "Windows 10/11 · 7 Behavioral Paradigms · Unlimited Own-Video Analysis During Membership",
         f1_t: "Multiple Paradigms",
