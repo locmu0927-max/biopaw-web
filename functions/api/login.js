@@ -10,7 +10,8 @@ export async function onRequest({ request, env }) {
 
   const email = String(body.email || "").trim().toLowerCase();
   const password = String(body.password || "");
-  const deviceId = String(body.device_id || "desktop-default");
+  const deviceId = String(body.device_id || "desktop-default").slice(0, 120);
+  if (email.length > 254 || password.length > 256) return err("请求参数过长");
 
   const schema = await ensureSchema(env);
   if (schema) return dbError(schema);
@@ -24,6 +25,14 @@ export async function onRequest({ request, env }) {
   await env.DB.prepare(
     "INSERT INTO sessions (token, user_id, device_id, created_at) VALUES (?, ?, ?, ?)"
   ).bind(token, user.id, deviceId, nowIso()).run();
+
+  // 抑制账号共享 / 清理僵尸会话：同一账号最多同时保留 2 个有效 token。
+  // 把账号密码发给一群人会互相把对方挤下线（需重新登录）；正常用户
+  // 「家里一台 + 实验室一台」不受影响。被挤下线只是重新登录，不是封号。
+  await env.DB.prepare(
+    "DELETE FROM sessions WHERE user_id = ? AND token NOT IN " +
+    "(SELECT token FROM sessions WHERE user_id = ? ORDER BY rowid DESC LIMIT 2)"
+  ).bind(user.id, user.id).run();
 
   return json({ token, user: buildUserStatus(user) });
 }

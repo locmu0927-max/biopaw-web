@@ -1526,6 +1526,12 @@
           <button class="btn btn-outline" style="width:100%;" onclick="openAuthModal('login')" data-i18n="p4_btn">了解终身权益</button>
         </div>
       </div>
+
+      <div class="sec-center" style="margin-top:26px;">
+        <p class="sec-sub" data-i18n="redeem_hint" style="margin-bottom:12px;">已购买会员？用收到的兑换码在此开通，开通后立即生效。</p>
+        <button class="btn btn-outline" onclick="redeemCodePrompt()" data-i18n="btn_redeem">输入兑换码</button>
+        <div id="redeemMsg" style="margin-top:12px; font-size:13px; color:#0f766e; min-height:18px;"></div>
+      </div>
     </div>
   </section>
 
@@ -1780,6 +1786,41 @@
       } catch (_) {}
     }
 
+    async function redeemCodePrompt() {
+      const isEn = currentLang === "en";
+      const msgEl = document.getElementById("redeemMsg");
+      if (!msgEl) return;
+      const token = localStorage.getItem("biopaw_token");
+      if (!token) {
+        msgEl.textContent = isEn
+          ? "Please sign in first, then redeem your code."
+          : "请先登录要开通的账号，再输入兑换码。";
+        openAuthModal("login");
+        return;
+      }
+      const code = window.prompt(isEn ? "Enter your redeem code:" : "请输入兑换码：");
+      if (!code || !code.trim()) return;
+      msgEl.textContent = isEn ? "Redeeming..." : "兑换中...";
+      try {
+        const res = await fetch(`${API_BASE}/api/redeem`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${token}`
+          },
+          body: JSON.stringify({ code: code.trim() })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || (isEn ? "Redeem failed" : "兑换失败"));
+        msgEl.textContent = isEn
+          ? "Membership activated. You can analyze your own videos now."
+          : "会员已开通，现在即可在客户端分析自有视频。";
+        await syncHeaderWithToken();
+      } catch (e) {
+        msgEl.textContent = e.message;
+      }
+    }
+
     const RESULT_PARADIGMS = {
       oft: {
         trailSrc: "/assets/results/oft-track.png",
@@ -1964,6 +2005,8 @@
         hero_slogan: "精准追踪 · 智能分析 · 高效科研",
         hero_sub: "面向神经科学与行为学实验室的桌面分析工具。提供操作演示与示例视频免费体验，分析自有实验视频需开通会员。",
         btn_download: "下载客户端",
+        btn_redeem: "输入兑换码",
+        redeem_hint: "已购买会员？用收到的兑换码在此开通，开通后立即生效。",
         btn_try_demo: "观看操作演示",
         hero_note: "支持 Windows 10/11 · 7 大行为学范式 · 会员期内无限次分析自有视频",
         f1_t: "多种实验范式",
@@ -2072,6 +2115,8 @@
         hero_slogan: "Precision Tracking · Smart Analytics · Lab Efficiency",
         hero_sub: "Desktop behavioral analysis software for neuroscience and pharmacology labs. Watch the demo and try the sample video for free; analyzing your own videos requires membership.",
         btn_download: "Download Windows App",
+        btn_redeem: "Redeem Code",
+        redeem_hint: "Already purchased? Enter your redeem code here to activate instantly.",
         btn_try_demo: "Watch Demo",
         hero_note: "Windows 10/11 · 7 Behavioral Paradigms · Unlimited Own-Video Analysis During Membership",
         f1_t: "Multiple Paradigms",

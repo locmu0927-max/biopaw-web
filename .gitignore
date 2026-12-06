@@ -35,3 +35,11 @@ Thumbs.db
 .wrangler/
 node_modules/
 wrangler.toml
+
+# 运维脚本、备份、发码清单一律不上云（含注册邮箱、密码哈希、可用兑换码）
+运维/
+工具/
+*.csv
+*.sql.bak
+*.sha256
+healthcheck.log

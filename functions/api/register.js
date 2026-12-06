@@ -13,6 +13,7 @@ export async function onRequest({ request, env }) {
   if (email.length < 5 || /\s/.test(email) || password.length < 8) {
     return err("请输入有效账号（至少 5 位、不含空格）且密码至少 8 位");
   }
+  if (email.length > 254 || password.length > 256) return err("账号或密码过长");
 
   const schema = await ensureSchema(env);
   if (schema) return dbError(schema);
