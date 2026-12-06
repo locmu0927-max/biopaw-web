@@ -1,4 +1,4 @@
-import { json, err, preflight, verifyPassword, newToken, nowIso, buildUserStatus, ensureSchema, dbError } from "../../lib/auth.js";
+import { json, err, preflight, verifyPassword, newToken, nowIso, buildUserStatus, ensureSchema, dbError, clientIp, rateLimit, clearRateLimit } from "../../lib/auth.js";
 
 // POST /api/login —— 网页与桌面客户端共用
 export async function onRequest({ request, env }) {
@@ -16,10 +16,18 @@ export async function onRequest({ request, env }) {
   const schema = await ensureSchema(env);
   if (schema) return dbError(schema);
 
+  const ip = clientIp(request);
+  const actor = "login:" + ip + ":" + email;
   const user = await env.DB.prepare("SELECT * FROM users WHERE email = ?").bind(email).first();
   if (!user || !(await verifyPassword(password, user.password_hash))) {
+    // 只统计失败尝试：10 分钟内同一「来源 IP + 账号」最多 5 次密码错误。
+    // 正常用户不受影响；撞库/爆破被挡在门外。限流表异常时同样拒绝。
+    if (!(await rateLimit(env, actor, 5, 600000))) {
+      return err("尝试过于频繁，请 10 分钟后再试", 429);
+    }
     return err("账号或密码错误", 401);
   }
+  await clearRateLimit(env, actor);
 
   const token = newToken();
   await env.DB.prepare(

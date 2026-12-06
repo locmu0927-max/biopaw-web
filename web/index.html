@@ -992,6 +992,51 @@
     .modal-backdrop.open { display: flex; }
     /* 修复：下方 body > :not(...) 规则特异性更高，会覆盖 fixed/z-index 导致弹窗不可见 */
     #authModal.modal-backdrop { position: fixed; z-index: 100; }
+    #payModal.modal-backdrop  { position: fixed; z-index: 110; }
+
+    /* 购买 / 付款登记弹窗 */
+    .pay-card { max-width: 480px; max-height: 88vh; overflow-y: auto; }
+    .pay-plan-row {
+      display: flex; align-items: baseline; justify-content: space-between;
+      background: #f5f9ff; border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px 16px; margin-bottom: 14px;
+    }
+    .pay-plan-name { font-size: 15px; font-weight: 700; color: var(--navy); }
+    .pay-amount { font-size: 28px; font-weight: 800; color: var(--blue); }
+    .pay-qr-wrap { text-align: center; margin: 4px 0 14px; }
+    .pay-qr {
+      width: min(220px, 62vw); height: auto; padding: 6px; background: #fff;
+      border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-sm);
+    }
+    .pay-qr-cap { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .pay-steps { margin: 0 0 12px; padding-left: 20px; font-size: 13px; color: #334155; line-height: 1.75; }
+    .pay-steps li { margin-bottom: 4px; }
+    .pay-note {
+      font-size: 12px; color: #92400e; background: #fffbeb;
+      border: 1px solid #fde68a; border-radius: 10px; padding: 10px 12px; line-height: 1.65;
+    }
+    .pay-support { font-size: 12px; color: var(--muted); margin-top: 10px; text-align: center; }
+    .pay-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+    .pay-actions .btn { flex: 1; min-width: 160px; }
+    .claim-box { margin-top: 14px; }
+    .form-field select {
+      width: 100%; padding: 9px 12px; border-radius: 8px;
+      border: 1px solid #cbd5e1; font-size: 14px; color: var(--ink); background: #fff;
+    }
+    .claim-msg { font-size: 13px; margin-top: 10px; min-height: 18px; color: #0f766e; }
+    .claim-list { margin-top: 12px; font-size: 13px; }
+    .claim-item {
+      border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+      margin-bottom: 8px; background: #f8fafc; line-height: 1.6;
+    }
+    .claim-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 15px; font-weight: 700; letter-spacing: 1px;
+      color: var(--navy); word-break: break-all; margin: 4px 0;
+    }
+    .price-num { font-size: 30px; font-weight: 800; color: var(--blue); }
+    .price-unit { font-size: 13px; font-weight: 600; color: var(--muted); }
+    .pr-note { text-align: center; font-size: 12px; color: var(--muted); margin-top: 18px; line-height: 1.7; }
 
     .modal-card {
       width: 100%;
@@ -1480,9 +1525,9 @@
   <section class="sec-pad reveal" id="pricing">
     <div class="container">
       <div class="sec-center">
-        <div class="sec-kicker">MEMBERSHIP &amp; DEMO POLICY</div>
-        <h2 class="sec-heading" data-i18n="pr_h2">示例视频免费体验 · 自有视频会员制</h2>
-        <p class="sec-sub" data-i18n="pr_sub">示例视频可免费体验；开通会员后，有效期内无限次分析自有视频</p>
+        <div class="sec-kicker">MEMBERSHIP &amp; PRICING</div>
+        <h2 class="sec-heading" data-i18n="pr_h2">会员方案 · 自有视频无限次分析</h2>
+        <p class="sec-sub" data-i18n="pr_sub">示例视频免费体验；开通会员后，有效期内无限次分析自有视频</p>
       </div>
 
       <div class="pricing-grid">
@@ -1498,38 +1543,41 @@
 
         <div class="price-box">
           <div>
-            <span class="price-tag" data-i18n="p2_tag">灵活周期</span>
-            <h3 data-i18n="p2_title">月卡 / 季卡</h3>
-            <div class="price-val" data-i18n="p2_val">期限无限次</div>
-            <p class="price-desc" data-i18n="p2_desc">适合短期课题实验或阶段性批次分析，会员有效期内无限次分析自有视频。</p>
+            <span class="price-tag" data-i18n="p2_tag">短期课题</span>
+            <h3 data-i18n="p2_title">月卡 · 30 天</h3>
+            <div class="price-val"><span class="price-num">¥99</span> <span class="price-unit" data-i18n="p2_unit">/ 30 天</span></div>
+            <p class="price-desc" data-i18n="p2_desc">适合短期实验或阶段性批次分析，30 天内无限次分析自有视频。</p>
           </div>
-          <button class="btn btn-outline" style="width:100%;" onclick="openAuthModal('login')" data-i18n="p2_btn">登录后查看状态</button>
+          <button class="btn btn-outline" style="width:100%;" onclick="openPayModal('month')" data-i18n="p2_btn">立即购买</button>
         </div>
 
         <div class="price-box popular">
           <div>
-            <span class="price-tag" data-i18n="p3_tag">热门选择</span>
-            <h3 data-i18n="p3_title">年度会员</h3>
-            <div class="price-val" data-i18n="p3_val">全年无限次</div>
-            <p class="price-desc" data-i18n="p3_desc">适合课题组全年连续实验与批量视频处理，支持 Excel 报表与 300dpi 导出。</p>
+            <span class="price-tag" data-i18n="p3_tag">最划算</span>
+            <h3 data-i18n="p3_title">年卡 · 365 天</h3>
+            <div class="price-val"><span class="price-num">¥599</span> <span class="price-unit" data-i18n="p3_unit">/ 365 天</span></div>
+            <p class="price-desc" data-i18n="p3_desc">适合课题组全年连续实验与批量视频处理，365 天内无限次分析自有视频。</p>
           </div>
-          <button class="btn btn-primary" style="width:100%;" onclick="openAuthModal('login')" data-i18n="p3_btn">登录 / 管理账号</button>
+          <button class="btn btn-primary" style="width:100%;" onclick="openPayModal('year')" data-i18n="p3_btn">立即购买</button>
         </div>
 
         <div class="price-box">
           <div>
             <span class="price-tag" data-i18n="p4_tag">一次买断</span>
             <h3 data-i18n="p4_title">终身会员</h3>
-            <div class="price-val" data-i18n="p4_val">永久无限次</div>
-            <p class="price-desc" data-i18n="p4_desc">一次开通长期使用，免去周期续费烦恼，适合高频行为学研究团队。</p>
+            <div class="price-val"><span class="price-num">¥800</span> <span class="price-unit" data-i18n="p4_unit">/ 永久</span></div>
+            <p class="price-desc" data-i18n="p4_desc">一次开通长期使用，免去周期续费，永久无限次分析自有视频。</p>
           </div>
-          <button class="btn btn-outline" style="width:100%;" onclick="openAuthModal('login')" data-i18n="p4_btn">了解终身权益</button>
+          <button class="btn btn-outline" style="width:100%;" onclick="openPayModal('lifetime')" data-i18n="p4_btn">立即购买</button>
         </div>
       </div>
 
+      <p class="pr-note" data-i18n="pr_note">全部套餐含 7 大行为学范式 · 会员期内不限分析次数 · 有效期由服务器计时，改本机时间无效，到期立即停止 · 同一账号最多 2 台设备同时在线</p>
+
       <div class="sec-center" style="margin-top:26px;">
-        <p class="sec-sub" data-i18n="redeem_hint" style="margin-bottom:12px;">已购买会员？用收到的兑换码在此开通，开通后立即生效。</p>
+        <p class="sec-sub" data-i18n="redeem_hint" style="margin-bottom:12px;">付款核对后兑换码会自动出现在这里，点「查询我的兑换码」即可领取并开通。</p>
         <button class="btn btn-outline" id="redeemToggleBtn" onclick="toggleRedeemBox()" data-i18n="btn_redeem">输入兑换码</button>
+        <button class="btn btn-outline" style="margin-left:8px;" onclick="openPayModal('month','claim')" data-i18n="btn_query_code">查询我的兑换码</button>
         <div id="redeemBox" style="display:none; margin-top:14px;">
           <input id="redeemInput" type="text" maxlength="40" autocomplete="off" spellcheck="false"
                  data-i18n-placeholder="redeem_ph"
@@ -1604,8 +1652,8 @@
           <button id="mTabReg" onclick="setModalMode('register')" data-i18n="m_tab_reg">注册账号</button>
         </div>
         <div class="form-field">
-          <label data-i18n="m_email_lbl">邮箱 / 账号</label>
-          <input type="text" id="mEmail" placeholder="name@lab.edu.cn 或手机号" data-i18n-placeholder="m_email_ph" />
+          <label data-i18n="m_email_lbl">注册邮箱</label>
+          <input type="email" id="mEmail" placeholder="name@lab.edu.cn" data-i18n-placeholder="m_email_ph" />
         </div>
         <div class="form-field">
           <label data-i18n="m_pw_lbl">密码（至少 8 位）</label>
@@ -1613,7 +1661,7 @@
         </div>
         <button class="btn btn-primary" style="width:100%;" id="mSubmitBtn" onclick="submitModalAuth()">立即登录</button>
         <div style="margin-top:10px; font-size:12px; color:var(--muted); text-align:center;" data-i18n="m_hint">
-          提示：示例视频可免费体验；自有视频分析需开通会员
+          提示：邮箱 + 密码即可注册，无需验证码；示例视频免费体验，自有视频分析需开通会员
         </div>
       </div>
 
@@ -1629,9 +1677,86 @@
     </div>
   </div>
 
+  <!-- 购买 / 付款登记 / 自助领码弹窗 -->
+  <div class="modal-backdrop" id="payModal">
+    <div class="modal-card pay-card">
+      <div class="modal-head">
+        <h3 data-i18n="pay_title">开通会员</h3>
+        <button class="close-btn" onclick="closePayModal()">×</button>
+      </div>
+
+      <div class="tab-switch">
+        <button class="active" id="payTabBuy" onclick="setPayTab('buy')" data-i18n="pay_tab_buy">扫码购买</button>
+        <button id="payTabClaim" onclick="setPayTab('claim')" data-i18n="pay_tab_claim">付款登记 / 领码</button>
+      </div>
+
+      <div id="payBuyView">
+        <div class="pay-plan-row">
+          <span class="pay-plan-name" id="payPlanName">月卡</span>
+          <span class="pay-amount" id="payAmount">¥99</span>
+        </div>
+        <div class="pay-qr-wrap">
+          <img class="pay-qr" src="/assets/wechat-pay-qr.png" alt="微信支付收款码" />
+          <div class="pay-qr-cap" data-i18n="pay_qr_cap">微信扫码支付 · 请按上方金额付款</div>
+        </div>
+        <ol class="pay-steps">
+          <li data-i18n="pay_s1">先在本页「创建账号」并登录（邮箱 + 密码，无需验证码）</li>
+          <li data-i18n="pay_s2">用微信扫上方二维码，按所选套餐金额付款</li>
+          <li data-i18n="pay_s3">付款后切到「付款登记 / 领码」提交登记</li>
+          <li data-i18n="pay_s4">核对到账后回到本页查询兑换码，一键兑换立即生效</li>
+        </ol>
+        <div class="pay-note" data-i18n="pay_warn">静态收款码没有自动到账通知，付款后不会自动开通；登记记录与付款截图本身都不能兑换。仅当核对到账、写入绑定你账号的兑换码后才会显示。有效期由服务器计算：月卡 30 天、年卡 365 天、终身永久，到期立即停止分析。</div>
+        <div class="pay-support" id="paySupport" style="display:none;"></div>
+        <div class="pay-actions">
+          <button class="btn btn-primary" onclick="setPayTab('claim')" data-i18n="pay_go_claim">我已付款 · 去登记</button>
+        </div>
+      </div>
+
+      <div id="payClaimView" style="display:none;">
+        <div class="claim-box">
+          <div class="form-field">
+            <label data-i18n="claim_plan_lbl">购买套餐</label>
+            <select id="claimPlan">
+              <option value="month">月卡 ¥99</option>
+              <option value="year">年卡 ¥599</option>
+              <option value="lifetime">终身会员 ¥800</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label data-i18n="claim_time_lbl">付款时间（选填，便于核对账单）</label>
+            <input id="claimPaidAt" type="text" maxlength="64" data-i18n-placeholder="claim_time_ph" placeholder="例如 2026-12-07 14:30" />
+          </div>
+          <div class="form-field">
+            <label data-i18n="claim_note_lbl">付款人昵称 / 账单备注（选填）</label>
+            <input id="claimNote" type="text" maxlength="120" data-i18n-placeholder="claim_note_ph" placeholder="微信账单里显示的昵称或后四位" />
+          </div>
+          <button class="btn btn-primary" style="width:100%;" onclick="submitClaim()" data-i18n="claim_submit">提交付款登记</button>
+          <div class="claim-msg" id="claimMsg"></div>
+        </div>
+
+        <div style="margin-top:16px; border-top:1px dashed var(--line); padding-top:14px;">
+          <button class="btn btn-outline" style="width:100%;" onclick="checkMyClaims()" data-i18n="claim_check">查询我的兑换码</button>
+          <div class="claim-list" id="claimResult"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // 同源 Pages Functions 留空；单独 Worker 部署时在页面顶部配置 BIOPAW_API_BASE
     const API_BASE = (window.BIOPAW_API_BASE || "").replace(/\/+$/, "");
+
+    // 客服联系方式（可选）：填了才显示在购买弹窗底部，留空则整行隐藏。
+    // 例：window.BIOPAW_SUPPORT_CONTACT = "微信：xxxx / 邮箱：xxx@xx.com";
+    window.BIOPAW_SUPPORT_CONTACT = window.BIOPAW_SUPPORT_CONTACT || "";
+
+    // 套餐定价：与 functions/api/claim.js 完全一致。前端只传 plan，
+    // 金额一律由服务端常量决定，改网页上的数字不会改变实际收费。
+    const PLANS = {
+      month:    { zh: "月卡",     en: "Monthly",  amount: 99,  days: 30 },
+      year:     { zh: "年卡",     en: "Annual",   amount: 599, days: 365 },
+      lifetime: { zh: "终身会员", en: "Lifetime", amount: 800, days: 0 }
+    };
 
     // 安装包下载：填了直链就下载，未填则提示尚未开放（避免 404）
     (function initDownloadButtons() {
@@ -1856,6 +1981,148 @@
       }
     }
 
+    // ---------- 购买 / 付款登记 / 自助领码 ----------
+    let currentPlan = "month";
+
+    function openPayModal(plan, tab) {
+      currentPlan = PLANS[plan] ? plan : "month";
+      updatePayHeader();
+      setPayTab(tab || "buy");
+      document.getElementById("payModal").classList.add("open");
+    }
+
+    function closePayModal() {
+      document.getElementById("payModal").classList.remove("open");
+    }
+
+    function setPayTab(tab) {
+      const buy = tab !== "claim";
+      document.getElementById("payBuyView").style.display = buy ? "block" : "none";
+      document.getElementById("payClaimView").style.display = buy ? "none" : "block";
+      document.getElementById("payTabBuy").classList.toggle("active", buy);
+      document.getElementById("payTabClaim").classList.toggle("active", !buy);
+    }
+
+    function updatePayHeader() {
+      const en = currentLang === "en";
+      const p = PLANS[currentPlan];
+      document.getElementById("payPlanName").textContent = en ? p.en : p.zh;
+      document.getElementById("payAmount").textContent = "¥" + p.amount;
+      const sel = document.getElementById("claimPlan");
+      Array.prototype.forEach.call(sel.options, function (o) {
+        const q = PLANS[o.value];
+        if (q) o.textContent = (en ? q.en : q.zh) + " ¥" + q.amount;
+      });
+      sel.value = currentPlan;
+      const sup = String(window.BIOPAW_SUPPORT_CONTACT || "").trim();
+      const box = document.getElementById("paySupport");
+      if (sup) {
+        box.style.display = "block";
+        box.textContent = (en ? "Need help? Contact: " : "如需帮助，请联系：") + sup;
+      } else {
+        box.style.display = "none";
+      }
+    }
+
+    async function submitClaim() {
+      const en = currentLang === "en";
+      const msg = document.getElementById("claimMsg");
+      const token = localStorage.getItem("biopaw_token");
+      if (!token) {
+        msg.textContent = en ? "Please sign in first." : "请先登录要开通的账号。";
+        closePayModal();
+        openAuthModal("login");
+        return;
+      }
+      msg.textContent = en ? "Submitting..." : "提交中...";
+      try {
+        const res = await fetch(API_BASE + "/api/claim", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+          body: JSON.stringify({
+            plan: document.getElementById("claimPlan").value,
+            paid_at: document.getElementById("claimPaidAt").value,
+            note: document.getElementById("claimNote").value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || (en ? "Submit failed" : "提交失败"));
+        msg.textContent = en
+          ? "Submitted. Please wait for payment verification, then query your code below."
+          : "登记已提交，请等待核对到账；核对后点下方「查询我的兑换码」领取。";
+      } catch (e) {
+        msg.textContent = e.message;
+      }
+    }
+
+    async function checkMyClaims() {
+      const en = currentLang === "en";
+      const box = document.getElementById("claimResult");
+      const token = localStorage.getItem("biopaw_token");
+      if (!token) {
+        box.innerHTML = '<div class="claim-item">' +
+          (en ? "Please sign in first, then query your redeem code." : "请先登录要开通的账号，再查询兑换码。") +
+          '</div>';
+        closePayModal();
+        openAuthModal("login");
+        return;
+      }
+      box.textContent = en ? "Checking..." : "查询中...";
+      try {
+        const res = await fetch(API_BASE + "/api/claim", {
+          headers: { "Authorization": "Bearer " + token }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || (en ? "Query failed" : "查询失败"));
+        renderClaims(data, box);
+      } catch (e) {
+        box.textContent = e.message;
+      }
+    }
+
+    function renderClaims(data, box) {
+      const en = currentLang === "en";
+      const codes = (data && data.codes) || [];
+      const claims = (data && data.claims) || [];
+      let html = "";
+      if (codes.length) {
+        codes.forEach(function (c) {
+          const p = PLANS[c.plan] || { zh: c.plan, en: c.plan };
+          const dur = c.plan === "lifetime"
+            ? (en ? "lifetime" : "永久有效")
+            : (en ? c.days + " days" : c.days + " 天");
+          html += '<div class="claim-item"><div>' +
+            (en ? "Your redeem code" : "你的兑换码") + " · " + esc(en ? p.en : p.zh) + "（" + dur + "）</div>" +
+            '<div class="claim-code">' + esc(c.code) + '</div>' +
+            '<button class="btn btn-primary btn-sm" style="margin-top:6px;" onclick="activateClaimCode(\'' + esc(c.code) + '\')">' +
+            (en ? "Activate now" : "立即兑换") + '</button></div>';
+        });
+      } else {
+        html += '<div class="claim-item">' +
+          (en ? "No redeem code yet. It appears here after payment verification." : "暂未查到兑换码：付款核对完成后会自动出现在这里。") +
+          '</div>';
+      }
+      if (claims.length) {
+        html += '<div style="font-size:12px; color:var(--muted); margin-top:10px;">' +
+          (en ? "Your recent claims" : "最近的付款登记") + '</div>';
+        claims.forEach(function (cl) {
+          const p = PLANS[cl.plan] || { zh: cl.plan, en: cl.plan };
+          html += '<div class="claim-item" style="font-size:12px;">' +
+            esc(en ? p.en : p.zh) + " · ¥" + esc(cl.amount) + " · " + esc(cl.created_at) +
+            (cl.paid_at ? " · " + esc(cl.paid_at) : "") + '</div>';
+        });
+      }
+      box.innerHTML = html;
+    }
+
+    function activateClaimCode(code) {
+      closePayModal();
+      document.getElementById("redeemBox").style.display = "block";
+      document.getElementById("redeemInput").value = code;
+      document.getElementById("pricing").scrollIntoView({ behavior: "smooth", block: "start" });
+      submitRedeemCode();
+    }
+
     const RESULT_PARADIGMS = {
       oft: {
         trailSrc: "/assets/results/oft-track.png",
@@ -2041,7 +2308,6 @@
         hero_sub: "面向神经科学与行为学实验室的桌面分析工具。提供操作演示与示例视频免费体验，分析自有实验视频需开通会员。",
         btn_download: "下载客户端",
         btn_redeem: "输入兑换码",
-        redeem_hint: "已购买会员？用收到的兑换码在此开通，开通后立即生效。",
         btn_redeem_submit: "确认兑换",
         redeem_ph: "请输入兑换码，例如 BP7K-9M2X-4QT8-RL3N",
         btn_try_demo: "观看操作演示",
@@ -2086,28 +2352,48 @@
         trial_t: "用示例视频免费体验",
         trial_s: "下载客户端和示例视频，亲手跑一遍分析流程。分析自有视频需开通会员。",
         trial_video: "示例视频（陆续上线）",
-        pr_h2: "示例视频免费体验 · 自有视频会员制",
-        pr_sub: "示例视频可免费体验；开通会员后，有效期内无限次分析自有视频",
+        pr_h2: "会员方案 · 自有视频无限次分析",
+        pr_sub: "示例视频免费体验；开通会员后，有效期内无限次分析自有视频",
+        pr_note: "全部套餐含 7 大行为学范式 · 会员期内不限分析次数 · 有效期由服务器计时，改本机时间无效，到期立即停止 · 同一账号最多 2 台设备同时在线",
         p1_tag: "免费体验",
         p1_title: "示例视频体验",
         p1_val: "免费",
         p1_desc: "下载示例视频，在客户端中体验分析流程；不含自有视频分析。",
         p1_btn: "免费体验",
-        p2_tag: "灵活周期",
-        p2_title: "月卡 / 季卡",
-        p2_val: "期限无限次",
-        p2_desc: "适合短期课题实验或阶段性批次分析，会员有效期内无限次分析自有视频。",
-        p2_btn: "登录后查看状态",
-        p3_tag: "热门选择",
-        p3_title: "年度会员",
-        p3_val: "全年无限次",
-        p3_desc: "适合课题组全年连续实验与批量视频处理，支持 Excel 报表与 300dpi 导出。",
-        p3_btn: "登录 / 管理账号",
+        p2_tag: "短期课题",
+        p2_title: "月卡 · 30 天",
+        p2_unit: "/ 30 天",
+        p2_desc: "适合短期实验或阶段性批次分析，30 天内无限次分析自有视频。",
+        p2_btn: "立即购买",
+        p3_tag: "最划算",
+        p3_title: "年卡 · 365 天",
+        p3_unit: "/ 365 天",
+        p3_desc: "适合课题组全年连续实验与批量视频处理，365 天内无限次分析自有视频。",
+        p3_btn: "立即购买",
         p4_tag: "一次买断",
         p4_title: "终身会员",
-        p4_val: "永久无限次",
-        p4_desc: "一次开通长期使用，免去周期续费烦恼，适合高频行为学研究团队。",
-        p4_btn: "了解终身权益",
+        p4_unit: "/ 永久",
+        p4_desc: "一次开通长期使用，免去周期续费，永久无限次分析自有视频。",
+        p4_btn: "立即购买",
+        btn_query_code: "查询我的兑换码",
+        redeem_hint: "付款核对后兑换码会自动出现在这里，点「查询我的兑换码」即可领取并开通。",
+        pay_title: "开通会员",
+        pay_tab_buy: "扫码购买",
+        pay_tab_claim: "付款登记 / 领码",
+        pay_qr_cap: "微信扫码支付 · 请按上方金额付款",
+        pay_s1: "先在本页「创建账号」并登录（邮箱 + 密码，无需验证码）",
+        pay_s2: "用微信扫上方二维码，按所选套餐金额付款",
+        pay_s3: "付款后切到「付款登记 / 领码」提交登记",
+        pay_s4: "核对到账后回到本页查询兑换码，一键兑换立即生效",
+        pay_warn: "静态收款码没有自动到账通知，付款后不会自动开通；登记记录与付款截图本身都不能兑换。仅当核对到账、写入绑定你账号的兑换码后才会显示。有效期由服务器计算：月卡 30 天、年卡 365 天、终身永久，到期立即停止分析。",
+        pay_go_claim: "我已付款 · 去登记",
+        claim_plan_lbl: "购买套餐",
+        claim_time_lbl: "付款时间（选填，便于核对账单）",
+        claim_time_ph: "例如 2026-12-07 14:30",
+        claim_note_lbl: "付款人昵称 / 账单备注（选填）",
+        claim_note_ph: "微信账单里显示的昵称或后四位",
+        claim_submit: "提交付款登记",
+        claim_check: "查询我的兑换码",
         ft_col1: "产品与服务",
         ft_l1: "操作演示",
         ft_l2: "效率亮点",
@@ -2127,13 +2413,13 @@
         m_title: "BioPaw 账号中心",
         m_tab_login: "账号登录",
         m_tab_reg: "注册账号",
-        m_email_lbl: "邮箱 / 账号",
-        m_email_ph: "name@lab.edu.cn 或手机号",
+        m_email_lbl: "注册邮箱",
+        m_email_ph: "name@lab.edu.cn",
         m_pw_lbl: "密码（至少 8 位）",
         m_pw_ph: "请输入密码",
         m_submit_login: "立即登录",
         m_submit_reg: "创建账号",
-        m_hint: "提示：示例视频可免费体验；自有视频分析需开通会员",
+        m_hint: "提示：邮箱 + 密码即可注册，无需验证码；示例视频免费体验，自有视频分析需开通会员",
         m_refresh: "刷新状态",
         m_logout: "退出登录"
       },
@@ -2153,7 +2439,6 @@
         hero_sub: "Desktop behavioral analysis software for neuroscience and pharmacology labs. Watch the demo and try the sample video for free; analyzing your own videos requires membership.",
         btn_download: "Download Windows App",
         btn_redeem: "Redeem Code",
-        redeem_hint: "Already purchased? Enter your redeem code here to activate instantly.",
         btn_redeem_submit: "Activate",
         redeem_ph: "Enter your redeem code, e.g. BP7K-9M2X-4QT8-RL3N",
         btn_try_demo: "Watch Demo",
@@ -2198,28 +2483,48 @@
         trial_t: "Try it free with our sample video",
         trial_s: "Download the app and sample video to run an analysis yourself. Your own videos require membership.",
         trial_video: "Sample videos (coming soon)",
-        pr_h2: "Free Sample Trial · Membership for Your Videos",
-        pr_sub: "Try the sample video for free; analyzing your own videos requires an active membership",
+        pr_h2: "Membership · Unlimited Analysis of Your Own Videos",
+        pr_sub: "Try the sample video for free; an active membership unlocks unlimited analysis of your own videos",
+        pr_note: "All plans include 7 behavioral paradigms · unlimited analyses during validity · expiry is tracked server-side (changing your PC clock has no effect) · up to 2 devices signed in at once",
         p1_tag: "Free Trial",
         p1_title: "Sample Video Trial",
         p1_val: "Free",
         p1_desc: "Download the sample video to test the analysis workflow in the app; own-video analysis not included.",
         p1_btn: "Try Free",
-        p2_tag: "Flexible",
-        p2_title: "Monthly / Quarterly",
-        p2_val: "Unlimited Pass",
-        p2_desc: "Ideal for short-term studies or batch runs with unlimited own-video analysis during validity.",
-        p2_btn: "Sign In to Check",
-        p3_tag: "Most Popular",
-        p3_title: "Annual Plan",
-        p3_val: "Unlimited / Yr",
-        p3_desc: "Built for year-round lab workflows and batch processing, including Excel & 300 DPI export.",
-        p3_btn: "Sign In / Manage",
+        p2_tag: "Short Projects",
+        p2_title: "Monthly · 30 Days",
+        p2_unit: "/ 30 days",
+        p2_desc: "For short studies or a single batch: unlimited own-video analysis for 30 days.",
+        p2_btn: "Buy Now",
+        p3_tag: "Best Value",
+        p3_title: "Annual · 365 Days",
+        p3_unit: "/ 365 days",
+        p3_desc: "For year-round lab workflows and batch processing: unlimited own-video analysis for 365 days.",
+        p3_btn: "Buy Now",
         p4_tag: "One-Time",
         p4_title: "Lifetime Pass",
-        p4_val: "Unlimited Forever",
-        p4_desc: "One-time activation with no recurring renewals, suited for high-frequency behavior teams.",
-        p4_btn: "Lifetime Details",
+        p4_unit: "/ lifetime",
+        p4_desc: "One-time purchase, no renewals, unlimited own-video analysis forever.",
+        p4_btn: "Buy Now",
+        btn_query_code: "Query My Redeem Code",
+        redeem_hint: "After payment verification your redeem code appears here — click \"Query My Redeem Code\" to claim and activate it.",
+        pay_title: "Get Membership",
+        pay_tab_buy: "Scan to Pay",
+        pay_tab_claim: "Register / Claim Code",
+        pay_qr_cap: "Scan with WeChat Pay · pay exactly the amount shown above",
+        pay_s1: "Create an account on this page and sign in (email + password, no verification code)",
+        pay_s2: "Scan the QR code with WeChat and pay the exact amount for your plan",
+        pay_s3: "Switch to \"Register / Claim Code\" and submit your payment details",
+        pay_s4: "After verification, come back and query your redeem code, then activate it",
+        pay_warn: "A static QR code has no automatic payment callback, so nothing unlocks instantly. A claim or a screenshot cannot activate membership. A redeem code appears only after the payment is verified and a code bound to your account is issued. Expiry is computed server-side: 30 days / 365 days / lifetime; analysis stops immediately on expiry.",
+        pay_go_claim: "I've Paid · Register",
+        claim_plan_lbl: "Plan",
+        claim_time_lbl: "Payment time (optional, helps verification)",
+        claim_time_ph: "e.g. 2026-12-07 14:30",
+        claim_note_lbl: "Payer nickname / note (optional)",
+        claim_note_ph: "Nickname or last 4 digits shown in the WeChat bill",
+        claim_submit: "Submit Payment Claim",
+        claim_check: "Query My Redeem Code",
         ft_col1: "Product & Service",
         ft_l1: "Demo Walkthrough",
         ft_l2: "Efficiency",
@@ -2239,13 +2544,13 @@
         m_title: "BioPaw Account Center",
         m_tab_login: "Sign In",
         m_tab_reg: "Create Account",
-        m_email_lbl: "Email / Account",
-        m_email_ph: "name@lab.edu.cn or phone",
+        m_email_lbl: "Email",
+        m_email_ph: "name@lab.edu.cn",
         m_pw_lbl: "Password (min. 8 chars)",
         m_pw_ph: "Enter password",
         m_submit_login: "Sign In Now",
         m_submit_reg: "Create Account",
-        m_hint: "Sample videos are free to try; own-video analysis requires membership",
+        m_hint: "Email + password is all you need (no verification code); sample videos are free, own-video analysis requires membership",
         m_refresh: "Refresh Status",
         m_logout: "Sign Out"
       }
@@ -2277,6 +2582,7 @@
         }
       });
       setModalMode(modalMode);
+      updatePayHeader();
       renderResultParadigm();
     }
 
